@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎧 AI 对话精华电台</title>
+<style>
+  :root { --bg:#0f1420; --card:#182133; --line:#2a3752; --txt:#eaf0fa; --sub:#9fb0cc; --accent:#22d3ee; --accent2:#38bdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei","PingFang SC",sans-serif; line-height:1.6; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { padding:26px 0 18px; border-bottom:1px solid var(--line); margin-bottom:22px; }
+  .kicker { color:var(--accent); font-size:13px; letter-spacing:2px; font-weight:600; }
+  h1 { margin:8px 0 6px; font-size:28px; line-height:1.25; }
+  .desc { color:var(--sub); font-size:14px; margin:0; }
+  .player { position:sticky; top:0; z-index:10; background:rgba(15,20,32,.96); backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:24px; }
+  .now { font-size:15px; font-weight:600; margin-bottom:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .now span { color:var(--accent); font-size:12px; margin-right:8px; }
+  audio { width:100%; height:42px; display:block; }
+  .hint { font-size:12px; color:var(--sub); margin-top:8px; }
+  h2 { font-size:16px; color:var(--sub); font-weight:600; margin:0 0 12px; letter-spacing:1px; }
+  .item { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:12px; }
+  .item.active { border-color:var(--accent); box-shadow:0 0 0 1px rgba(34,211,238,.25); }
+  .title { font-size:17px; font-weight:600; margin:0 0 6px; }
+  .meta { font-size:12px; color:var(--sub); margin-bottom:12px; }
+  .meta b { color:var(--accent2); font-weight:600; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; }
+  button, a.btn { background:var(--accent); color:#06131a; border:0; border-radius:9px; padding:8px 16px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; font-family:inherit; }
+  a.btn { background:#24324c; color:var(--txt); font-weight:500; }
+  a.btn:hover { background:#314364; }
+  .note { color:var(--sub); font-size:12px; border-top:1px solid var(--line); padding-top:18px; margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">PERSONAL AUDIO · 个人对话精华</div>
+    <h1>🎧 AI 对话精华电台</h1>
+    <p class="desc">把两小时的长访谈压成 6～10 分钟双人对话，随时点开就听。点「播放」直接在本页收听，不用下载；想离线保存再点下载按钮。</p>
+  </header>
+
+  <div class="player">
+    <div class="now" id="now"><span>待播放</span>点下面任意一期的「播放」开始</div>
+    <audio id="audio" controls preload="none"></audio>
+    <div class="hint">支持手机浏览器直接播放 · 可后台锁屏继续听</div>
+  </div>
+
+  <h2>节目列表</h2>
+  <div id="list"></div>
+
+  <div class="note">
+    所有内容由公开视频字幕压缩改编，观点归原嘉宾所有。固定网址收藏即可，后续新增节目会自动出现在这里。<br>
+    仓库：<a style="color:var(--accent)" href="https://github.com/laguna0083-xc/ai-dialogue-radio">github.com/laguna0083-xc/ai-dialogue-radio</a>
+  </div>
+</div>
+<script>
+const EPISODES = [
+  {
+    id: "ep01",
+    no: "EP01",
+    title: "AI黑客时代，企业该怎么办？",
+    date: "2026-12-23",
+    duration: "6分18秒",
+    from: "2小时15分 · 易论AI《AI黑客三个月攻破4大银行》访谈谭晓生",
+    audio: "episodes/ep01.mp3",
+    video: "episodes/ep01.mp4",
+    script: "episodes/ep01.md"
+  }
+];
+const audio = document.getElementById('audio');
+const now = document.getElementById('now');
+const list = document.getElementById('list');
+
+function play(ep, el) {
+  audio.src = ep.audio;
+  now.innerHTML = '<span>' + ep.no + '</span>' + ep.title;
+  audio.play().catch(()=>{});
+  document.querySelectorAll('.item').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+EPISODES.forEach(ep => {
+  const div = document.createElement('div');
+  div.className = 'item';
+  div.innerHTML =
+    '<div class="title">' + ep.no + ' · ' + ep.title + '</div>' +
+    '<div class="meta"><b>' + ep.duration + '</b> · ' + ep.date + ' · 原片 ' + ep.from + '</div>' +
+    '<div class="actions">' +
+      '<button>▶ 播放</button>' +
+      '<a class="btn" href="' + ep.audio + '" download="' + ep.no + '_' + ep.title + '.mp3">⬇ 下载 MP3</a>' +
+      '<a class="btn" href="' + ep.video + '" target="_blank">🎬 看视频</a>' +
+      '<a class="btn" href="' + ep.script + '" target="_blank">📄 对话稿</a>' +
+    '</div>';
+  div.querySelector('button').onclick = () => play(ep, div);
+  list.appendChild(div);
+});
+</script>
+</body>
+</html>
